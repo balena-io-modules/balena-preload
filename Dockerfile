@@ -1,6 +1,7 @@
-# avoid alpine 3.13 or later due to this issue on armv7
-# https://wiki.alpinelinux.org/wiki/Release_Notes_for_Alpine_3.13.0#time64_requirements
-FROM alpine:3.24@sha256:a2d49ea686c2adfe3c992e47dc3b5e7fa6e6b5055609400dc2acaeb241c829f4
+# Alpine 3.23+ ships Docker 29, whose BuildKit refuses the legacy (v1) cache
+# metadata inside balenaOS images. Renovate holds this below 3.22.
+# https://github.com/balena-io/balena-cli/issues/3111
+FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
 
 WORKDIR /usr/src/app
 
