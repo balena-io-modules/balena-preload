@@ -1,10 +1,10 @@
 {
   "packageRules": [
     {
-      "description": "Hold alpine below 3.22: Docker 29 cannot open the legacy BuildKit cache in balenaOS images. https://github.com/balena-io/balena-cli/issues/3111",
+      "description": "Hold Docker below 29: Docker 29 cannot open the legacy BuildKit cache in balenaOS images. https://github.com/balena-io/balena-cli/issues/3111",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["alpine"],
-      "allowedVersions": "<3.22"
+      "matchPackageNames": ["docker"],
+      "allowedVersions": "<29"
     }
   ]
 }
