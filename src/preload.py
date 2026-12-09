@@ -588,12 +588,28 @@ def docker_context_manager(storage_driver, mountpoint):
     if kv_file_existed:
         local_kv_db_content = read_file(local_kv_db_path)
         os.remove(local_kv_db_path)
-    running_dockerd = start_docker_daemon(storage_driver, docker_dir)
-    yield
-    running_dockerd.terminate()
-    running_dockerd.wait()
-    if kv_file_existed:
-        write_file(local_kv_db_path, local_kv_db_content)
+    # balenaOS images ship a BuildKit cache in an old format that newer
+    # dockerd versions refuse to open, so they fail to start. Preload never
+    # builds anything, so move the cache aside and put it back afterwards.
+    buildkit_dir = os.path.join(docker_dir, "buildkit")
+    buildkit_backup_dir = buildkit_dir + ".preload-backup"
+    buildkit_moved = os.path.isdir(buildkit_dir)
+    if buildkit_moved:
+        os.rename(buildkit_dir, buildkit_backup_dir)
+    try:
+        running_dockerd = start_docker_daemon(storage_driver, docker_dir)
+        try:
+            yield
+        finally:
+            running_dockerd.terminate()
+            running_dockerd.wait()
+    finally:
+        if buildkit_moved:
+            if os.path.isdir(buildkit_dir):
+                rmtree(buildkit_dir)
+            os.rename(buildkit_backup_dir, buildkit_dir)
+        if kv_file_existed:
+            write_file(local_kv_db_path, local_kv_db_content)
 
 
 def write_resin_device_pinning(app_data, output):
