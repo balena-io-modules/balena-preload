@@ -1,4 +1,21 @@
 - commits:
+    - subject: Update @types/dockerode to v4 to match docker-progress
+      hash: 19a234114edc9182af3452831ab4dc8a0208597a
+      body: >
+        docker-progress 5.6.0 moved to @types/dockerode ^4, so npm installed a
+        second copy next to our 3.x one and tsc rejected passing our Docker
+        instance to DockerProgress. dockerode itself is already on v4.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Kyle Harding <kyle@balena.io>
+        signed-off-by: Kyle Harding <kyle@balena.io>
+      author: Kyle Harding
+      nested: []
+  version: 19.0.7
+  title: ""
+  date: 2026-12-09T23:05:41.732Z
+- commits:
     - subject: Accept OCI manifests when estimating application size
       hash: b709e18bf211e8dcf258516678da37a06e479342
       body: |
