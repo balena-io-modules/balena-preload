@@ -588,12 +588,31 @@ def docker_context_manager(storage_driver, mountpoint):
     if kv_file_existed:
         local_kv_db_content = read_file(local_kv_db_path)
         os.remove(local_kv_db_path)
-    running_dockerd = start_docker_daemon(storage_driver, docker_dir)
-    yield
-    running_dockerd.terminate()
-    running_dockerd.wait()
-    if kv_file_existed:
-        write_file(local_kv_db_path, local_kv_db_content)
+    # Docker 29 refuses to start on the legacy (v1) BuildKit cache that
+    # balenaOS images ship. Move the BuildKit state aside so the preload
+    # dockerd starts with an empty cache, and give balenaEngine its own state
+    # back afterwards.
+    buildkit_path = "{}/buildkit".format(docker_dir)
+    buildkit_backup_path = buildkit_path + ".preload"
+    # A killed preload skips the restore and leaves the image's BuildKit state
+    # in the backup. That backup stays, and the killed dockerd's state goes.
+    if os.path.isdir(buildkit_backup_path):
+        rmtree(buildkit_path, ignore_errors=True)
+    elif os.path.isdir(buildkit_path):
+        os.rename(buildkit_path, buildkit_backup_path)
+    try:
+        running_dockerd = start_docker_daemon(storage_driver, docker_dir)
+        try:
+            yield
+        finally:
+            running_dockerd.terminate()
+            running_dockerd.wait()
+    finally:
+        if kv_file_existed:
+            write_file(local_kv_db_path, local_kv_db_content)
+        rmtree(buildkit_path, ignore_errors=True)
+        if os.path.isdir(buildkit_backup_path):
+            os.rename(buildkit_backup_path, buildkit_path)
 
 
 def write_resin_device_pinning(app_data, output):
